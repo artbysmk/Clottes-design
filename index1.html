@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jersey Designer Pro</title>
+    <!-- 1. favicon -->
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* 5. imagen png de fondo para toda la pagina */
+            background: url('images/fondo-pagina.png') center/cover fixed no-repeat, linear-gradient(135deg, #0a0f1e 0%, #1a2f3f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        /* Efectos neón */
+        .neon-border {
+            position: relative;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2),
+                        0 0 30px rgba(64, 224, 208, 0.1);
+            background: rgba(10, 25, 35, 0.7);
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            border-radius: 30px;
+            overflow: hidden;
+            background: rgba(8, 20, 28, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.15);
+        }
+
+        /* Header: imagen webm 400x150 */
+        header {
+            background-image: url('images/fondo-header.png');
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #00ffff40;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+        }
+        .header-logo-webm {
+            width: 400px;
+            height: 150px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .main-content {
+            display: flex;
+            padding: 25px;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        /* Panel izquierdo - Visor principal */
+        .left-panel {
+            flex: 2;
+            min-width: 700px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .viewer-panel {
+            border-radius: 25px;
+            padding: 20px;
+            border: 1px solid #00ffff40;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
+            background: rgba(10, 30, 40, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .viewer-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+        }
+        .tab {
+            padding: 12px 30px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff40;
+            border-radius: 40px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+        }
+        .tab.active {
+            background: #00ffff;
+            color: #0a1f2f;
+            box-shadow: 0 0 20px #00ffff;
+            border-color: #00ffff;
+        }
+        .tab:hover {
+            background: #00ffff60;
+            transform: translateY(-2px);
+        }
+
+        .jersey-viewer {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid #00ff8040;
+            box-shadow: inset 0 0 40px rgba(0, 255, 255, 0.15);
+        }
+
+        .jersey-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Panel de controles */
+        .controls-panel {
+            flex: 1;
+            min-width: 450px;
+            border-radius: 25px;
+            padding: 20px;
+            border: 1px solid #00ff8040;
+            box-shadow: 0 0 30px rgba(0, 255, 128, 0.25);
+            background: url('images/fondo-personalizacion.png') center/cover no-repeat, rgba(10, 30, 40, 0.7);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        .controls-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(8, 20, 28, 0.6);
+            border-radius: 25px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .controls-panel > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .personalizacion-titulo {
+            background-image: url('images/fondo-titulo-personalizacion.png');
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .personalizacion-titulo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+        }
+        .personalizacion-titulo h2 {
+            color: #00ff80;
+            font-size: 1.8em;
+            text-shadow: 0 0 15px #00ff80, 2px 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+            margin: 0;
+        }
+
+        .features-grid {
+            background: transparent;
+            padding: 20px;
+            border-radius: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            border-radius: 18px;
+            padding: 15px;
+            border: 1px solid #00ffff30;
+            background: rgba(15, 35, 45, 0.6);
+            backdrop-filter: blur(8px);
+        }
+        .feature-card h3 {
+            color: #00ffff;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .thumbnail {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .thumbnail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #00ffff40, #00ff8040);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .thumbnail:hover {
+            transform: scale(1.08);
+            border-color: #00ffff;
+            box-shadow: 0 0 20px #00ffff;
+            z-index: 10;
+        }
+        .thumbnail:hover::after {
+            opacity: 0.2;
+        }
+        .thumbnail.selected {
+            border-color: #00ff80;
+            box-shadow: 0 0 20px #00ff80;
+        }
+        .thumbnail span {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ffff;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 1px solid #00ffff40;
+            z-index: 2;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Selector de talla y sexo (sin título) - SOLO PARA JERSEY */
+        .size-gender-selector {
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid #00ffff60;
+            border-radius: 30px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        .selector-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        .option-group {
+            flex: 1;
+            min-width: 120px;
+        }
+        .option-group label {
+            display: block;
+            color: #00ffff;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .option-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .size-btn, .gender-btn {
+            flex: 1;
+            min-width: 40px;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff40;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .size-btn:hover, .gender-btn:hover {
+            background: #00ffff40;
+            transform: translateY(-2px);
+        }
+        .size-btn.selected, .gender-btn.selected {
+            background: #00ffff;
+            color: #0a1f2f;
+            border-color: #00ff80;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        /* Botones de acción */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            position: relative;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .btn-webm-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: 40px;
+        }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #00ffff, #00ff80);
+            color: #0a1f2f;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1em;
+            border: 1px solid #ffffff40;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 255, 255, 0.4);
+        }
+
+        /* Modal de exportación */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #0a1f2f, #1a2f3f);
+            margin: 5% auto;
+            padding: 30px;
+            border: 2px solid #00ffff;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 1300px;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            position: relative;
+            animation: modalFadeIn 0.3s;
+        }
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: translateY(-30px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #00ffff40;
+        }
+        .modal-header h3 {
+            color: #00ffff;
+            font-size: 2em;
+            text-shadow: 0 0 15px #00ffff;
+        }
+        .close-modal {
+            color: #00ffff;
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 0.8;
+        }
+        .close-modal:hover {
+            color: #00ff80;
+            transform: scale(1.1);
+            text-shadow: 0 0 20px #00ff80;
+        }
+        .modal-body {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .modal-preview {
+            flex: 2;
+            min-width: 700px;
+        }
+        .modal-preview .jersey-viewer {
+            height: 500px;
+            border: 3px solid #00ffff;
+        }
+        .modal-info {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #00ffff40;
+        }
+        .modal-info h4 {
+            color: #00ff80;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ff80;
+        }
+        .modal-info p {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        .modal-info ul {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        .modal-info li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+            color: #00ffff;
+        }
+        .modal-info li::before {
+            content: '✔';
+            position: absolute;
+            left: 0;
+            color: #00ff80;
+            font-weight: bold;
+        }
+        .modal-info .btn {
+            width: 100%;
+            margin-top: 20px;
+            font-size: 1.2em;
+            padding: 15px;
+        }
+        hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00ffff, #00ff80, transparent);
+            margin: 20px 0;
+        }
+
+        footer {
+            background-image: url('images/fondo-footer.png');
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #00ffff40;
+            margin-top: 20px;
+            position: relative;
+        }
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(8, 20, 28, 0.6);
+            pointer-events: none;
+        }
+        footer > * {
+            position: relative;
+            z-index: 1;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .footer-logo {
+            height: 60px;
+            width: auto;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .social-link {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2em;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff40;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .social-link:hover {
+            background: #00ffff20;
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px #00ffff;
+            border-color: #00ffff;
+        }
+        .copyright {
+            color: #00ffff80;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <video class="header-logo-webm" autoplay loop muted playsinline>
+                <source src="images/logo-header.webm" type="video/webm">
+                <img src="images/logo-fallback.png" alt="Jersey Designer Pro" style="width:400px; height:150px;">
+            </video>
+        </header>
+
+        <div class="main-content">
+            <!-- Panel izquierdo: Visor principal -->
+            <div class="left-panel">
+                <div class="viewer-panel">
+                    <div class="viewer-header">
+                        <div class="tabs-container" id="productTabs">
+                            <div class="tab active" data-tab="jersey">JERSEY</div>
+                            <div class="tab" data-tab="buff">BUFF</div>
+                            <div class="tab" data-tab="morrales">MORRALES</div>
+                        </div>
+                    </div>
+                    
+                    <div class="jersey-viewer" id="jersey-viewer">
+                        <img id="viewer-background" class="jersey-layer" src="images/fondo-jersey.png" alt="Fondo Jersey" style="z-index: 1">
+                        <img id="viewer-color" class="jersey-layer" src="" alt="Color Jersey" style="z-index: 2">
+                        <img id="viewer-manga-image" class="jersey-layer" src="" alt="Imagen Mangas" style="z-index: 3">
+                        <img id="viewer-design" class="jersey-layer" src="" alt="Diseño" style="z-index: 4">
+                        <img id="viewer-chest" class="jersey-layer" src="" alt="Imagen Pecho" style="z-index: 5">
+                        <img id="viewer-back" class="jersey-layer" src="" alt="Imagen Espalda" style="z-index: 6">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de controles con miniaturas -->
+            <div class="controls-panel">
+                <div class="personalizacion-titulo">
+                    <h2>PERSONALIZACIÓN</h2>
+                </div>
+                
+                <div id="dynamic-features" class="features-grid">
+                    <!-- se carga por JS -->
+                </div>
+
+                <!-- Selector de talla y sexo (sin título) - Solo visible en pestaña Jersey -->
+                <div id="sizeGenderSelector" class="size-gender-selector" style="display: block;">
+                    <div class="selector-options">
+                        <div class="option-group">
+                            <label>TALLA</label>
+                            <div class="option-buttons" id="size-buttons">
+                                <div class="size-btn selected" data-size="S">S</div>
+                                <div class="size-btn" data-size="M">M</div>
+                                <div class="size-btn" data-size="L">L</div>
+                                <div class="size-btn" data-size="XL">XL</div>
+                            </div>
+                        </div>
+                        <div class="option-group">
+                            <label>SEXO</label>
+                            <div class="option-buttons" id="gender-buttons">
+                                <div class="gender-btn selected" data-gender="M">M</div>
+                                <div class="gender-btn" data-gender="F">F</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón con fondo webm -->
+                <div class="action-buttons">
+                    <video class="btn-webm-bg" autoplay loop muted playsinline>
+                        <source src="images/fondo-boton.webm" type="video/webm">
+                    </video>
+                    <button class="btn" id="export-png">Pídelo Ahora</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <img src="images/logo-jersey.png" alt="Jersey Designer Pro Logo" class="footer-logo">
+                <div class="social-links">
+                    <a href="#" class="social-link" target="_blank">📷 Instagram</a>
+                    <a href="#" class="social-link" target="_blank">👤 Facebook</a>
+                    <a href="#" class="social-link" target="_blank">▶️ YouTube</a>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2026 Jersey Designer Pro - Todos los derechos reservados
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de exportación -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📸 VISTA PREVIA DE EXPORTACIÓN</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-preview">
+                    <div class="jersey-viewer" id="modal-jersey-viewer"></div>
+                </div>
+                <div class="modal-info">
+                    <h4>DETALLES DEL DISEÑO</h4>
+                    <p>Tu producto personalizado está listo con:</p>
+                    <ul>
+                        <li><strong>Color Jersey:</strong> <span id="modal-color">Opción 1</span></li>
+                        <li><strong>Diseño Frente:</strong> <span id="modal-front">Opción 1</span></li>
+                        <li><strong>Imagen Pecho:</strong> <span id="modal-chest">Opción 1</span></li>
+                        <li><strong>Imagen Espalda:</strong> <span id="modal-back">Opción 1</span></li>
+                        <li><strong>Imagen Mangas:</strong> <span id="modal-manga">Opción 1</span></li>
+                        <li><strong>Talla:</strong> <span id="modal-size">S</span></li>
+                        <li><strong>Sexo:</strong> <span id="modal-gender">M</span></li>
+                    </ul>
+                    <p style="color: #00ff80; font-size: 0.95em;">
+                        ⚡ Resolución: 1200 x 900 píxeles<br>
+                        ⚡ Formato: PNG con transparencia<br>
+                        ⚡ Capas combinadas profesionalmente
+                    </p>
+                    <button class="btn" id="save-png-btn">💾 GUARDAR IMAGEN PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class JerseyDesigner {
+            constructor() {
+                this.currentTab = 'jersey';
+                this.state = {
+                    chestImage: 'img1',
+                    backImage: 'img1',
+                    frontDesign: 'img1',
+                    colorJersey: 'img1',
+                    mangaImage: 'img1'
+                };
+                // Estado para talla y sexo
+                this.selectedSize = 'S';
+                this.selectedGender = 'M';
+
+                // Rutas de imágenes (igual que antes)
+                this.imagePaths = {
+                    chest: {
+                        img1: 'images/pecho-1.png',
+                        img2: 'images/pecho-2.png',
+                        img3: 'images/pecho-3.png',
+                        img4: 'images/pecho-4.png',
+                        img5: 'images/pecho-5.png'
+                    },
+                    back: {
+                        img1: 'images/espalda-1.png',
+                        img2: 'images/espalda-2.png',
+                        img3: 'images/espalda-3.png',
+                        img4: 'images/espalda-4.png',
+                        img5: 'images/espalda-5.png'
+                    },
+                    frontDesign: {
+                        img1: 'images/diseno-frente-1.png',
+                        img2: 'images/diseno-frente-2.png',
+                        img3: 'images/diseno-frente-3.png',
+                        img4: 'images/diseno-frente-4.png',
+                        img5: 'images/diseno-frente-5.png'
+                    },
+                    colorJersey: {
+                        img1: 'images/color-jersey-1.png',
+                        img2: 'images/color-jersey-2.png',
+                        img3: 'images/color-jersey-3.png',
+                        img4: 'images/color-jersey-4.png',
+                        img5: 'images/color-jersey-5.png'
+                    },
+                    mangaImage: {
+                        img1: 'images/manga-imagen-1.png',
+                        img2: 'images/manga-imagen-2.png',
+                        img3: 'images/manga-imagen-3.png',
+                        img4: 'images/manga-imagen-4.png',
+                        img5: 'images/manga-imagen-5.png'
+                    }
+                };
+
+                this.imagePathsBuff = {
+                    colorBuff: { img1: 'images/buff-color-1.png', img2: 'images/buff-color-2.png', img3: 'images/buff-color-3.png', img4: 'images/buff-color-4.png', img5: 'images/buff-color-5.png' },
+                    estampaBuff: { img1: 'images/buff-estampa-1.png', img2: 'images/buff-estampa-2.png', img3: 'images/buff-estampa-3.png', img4: 'images/buff-estampa-4.png', img5: 'images/buff-estampa-5.png' },
+                    detalle1Buff: { img1: 'images/buff-detalle1-1.png', img2: 'images/buff-detalle1-2.png', img3: 'images/buff-detalle1-3.png', img4: 'images/buff-detalle1-4.png', img5: 'images/buff-detalle1-5.png' },
+                    detalle2Buff: { img1: 'images/buff-detalle2-1.png', img2: 'images/buff-detalle2-2.png', img3: 'images/buff-detalle2-3.png', img4: 'images/buff-detalle2-4.png', img5: 'images/buff-detalle2-5.png' }
+                };
+
+                this.imagePathsMorrales = {
+                    colorMorral: { img1: 'images/morral-color-1.png', img2: 'images/morral-color-2.png', img3: 'images/morral-color-3.png', img4: 'images/morral-color-4.png', img5: 'images/morral-color-5.png' },
+                    correas: { img1: 'images/morral-correas-1.png', img2: 'images/morral-correas-2.png', img3: 'images/morral-correas-3.png', img4: 'images/morral-correas-4.png', img5: 'images/morral-correas-5.png' },
+                    bolsaFrontal: { img1: 'images/morral-bolsaFrontal-1.png', img2: 'images/morral-bolsaFrontal-2.png', img3: 'images/morral-bolsaFrontal-3.png', img4: 'images/morral-bolsaFrontal-4.png', img5: 'images/morral-bolsaFrontal-5.png' },
+                    bolsaTrasera: { img1: 'images/morral-bolsaTrasera-1.png', img2: 'images/morral-bolsaTrasera-2.png', img3: 'images/morral-bolsaTrasera-3.png', img4: 'images/morral-bolsaTrasera-4.png', img5: 'images/morral-bolsaTrasera-5.png' }
+                };
+
+                // Miniaturas (simplificado)
+                this.thumbnailPaths = {
+                    chest: { img1: 'images/thumb/pecho-1.jpg', img2: 'images/thumb/pecho-2.jpg', img3: 'images/thumb/pecho-3.jpg', img4: 'images/thumb/pecho-4.jpg', img5: 'images/thumb/pecho-5.jpg' },
+                    back: { img1: 'images/thumb/espalda-1.jpg', img2: 'images/thumb/espalda-2.jpg', img3: 'images/thumb/espalda-3.jpg', img4: 'images/thumb/espalda-4.jpg', img5: 'images/thumb/espalda-5.jpg' },
+                    frontDesign: { img1: 'images/thumb/diseno-frente-1.jpg', img2: 'images/thumb/diseno-frente-2.jpg', img3: 'images/thumb/diseno-frente-3.jpg', img4: 'images/thumb/diseno-frente-4.jpg', img5: 'images/thumb/diseno-frente-5.jpg' },
+                    colorJersey: { img1: 'images/thumb/color-jersey-1.jpg', img2: 'images/thumb/color-jersey-2.jpg', img3: 'images/thumb/color-jersey-3.jpg', img4: 'images/thumb/color-jersey-4.jpg', img5: 'images/thumb/color-jersey-5.jpg' },
+                    mangaImage: { img1: 'images/thumb/manga-imagen-1.jpg', img2: 'images/thumb/manga-imagen-2.jpg', img3: 'images/thumb/manga-imagen-3.jpg', img4: 'images/thumb/manga-imagen-4.jpg', img5: 'images/thumb/manga-imagen-5.jpg' }
+                };
+
+                this.init();
+                this.setupModal();
+            }
+
+            init() {
+                this.bindTabs();
+                this.bindSizeGender();
+                this.renderFeaturesForTab(this.currentTab);
+                this.updateAllLayers();
+                this.setupExport();
+                // Controlar visibilidad inicial del selector
+                this.toggleSizeGenderSelector(this.currentTab);
+            }
+
+            bindTabs() {
+                const tabs = document.querySelectorAll('.tab');
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        this.currentTab = tab.dataset.tab;
+                        this.renderFeaturesForTab(this.currentTab);
+                        this.resetLayersForTab(this.currentTab);
+                        // Mostrar/ocultar selector de talla/sexo según pestaña
+                        this.toggleSizeGenderSelector(this.currentTab);
+                    });
+                });
+            }
+
+            // Mostrar selector solo en jersey
+            toggleSizeGenderSelector(tab) {
+                const selector = document.getElementById('sizeGenderSelector');
+                if (selector) {
+                    selector.style.display = tab === 'jersey' ? 'block' : 'none';
+                }
+            }
+
+            bindSizeGender() {
+                const sizeBtns = document.querySelectorAll('.size-btn');
+                const genderBtns = document.querySelectorAll('.gender-btn');
+                
+                sizeBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        sizeBtns.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        this.selectedSize = btn.dataset.size;
+                    });
+                });
+                
+                genderBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        genderBtns.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        this.selectedGender = btn.dataset.gender;
+                    });
+                });
+            }
+
+            resetLayersForTab(tab) {
+                if (tab === 'jersey') {
+                    document.getElementById('viewer-color').src = this.imagePaths.colorJersey.img1;
+                    document.getElementById('viewer-manga-image').src = this.imagePaths.mangaImage.img1;
+                    document.getElementById('viewer-design').src = this.imagePaths.frontDesign.img1;
+                    document.getElementById('viewer-chest').src = this.imagePaths.chest.img1;
+                    document.getElementById('viewer-back').src = this.imagePaths.back.img1;
+                } else if (tab === 'buff') {
+                    document.getElementById('viewer-color').src = this.imagePathsBuff.colorBuff.img1;
+                    document.getElementById('viewer-manga-image').src = '';
+                    document.getElementById('viewer-design').src = this.imagePathsBuff.estampaBuff.img1;
+                    document.getElementById('viewer-chest').src = this.imagePathsBuff.detalle1Buff.img1;
+                    document.getElementById('viewer-back').src = this.imagePathsBuff.detalle2Buff.img1;
+                } else if (tab === 'morrales') {
+                    document.getElementById('viewer-color').src = this.imagePathsMorrales.colorMorral.img1;
+                    document.getElementById('viewer-manga-image').src = this.imagePathsMorrales.correas.img1;
+                    document.getElementById('viewer-design').src = '';
+                    document.getElementById('viewer-chest').src = this.imagePathsMorrales.bolsaFrontal.img1;
+                    document.getElementById('viewer-back').src = this.imagePathsMorrales.bolsaTrasera.img1;
+                }
+            }
+
+            renderFeaturesForTab(tab) {
+                const container = document.getElementById('dynamic-features');
+                container.innerHTML = '';
+                if (tab === 'jersey') {
+                    this.buildJerseyFeatures(container);
+                } else if (tab === 'buff') {
+                    this.buildBuffFeatures(container);
+                } else if (tab === 'morrales') {
+                    this.buildMorralesFeatures(container);
+                }
+            }
+
+            buildJerseyFeatures(parent) {
+                const configs = [
+                    { title: 'COLOR JERSEY', type: 'colorJersey' },
+                    { title: 'DISEÑO FRENTE', type: 'frontDesign' },
+                    { title: 'IMAGEN PECHO', type: 'chest' },
+                    { title: 'IMAGEN ESPALDA', type: 'back' },
+                    { title: 'IMAGEN MANGAS', type: 'mangaImage' }
+                ];
+                configs.forEach(cfg => this.createFeatureCard(parent, cfg.title, cfg.type, 'jersey'));
+            }
+
+            buildBuffFeatures(parent) {
+                const configs = [
+                    { title: 'COLOR BUFF', type: 'colorJersey' },
+                    { title: 'ESTAMPA BUFF', type: 'frontDesign' },
+                    { title: 'DETALLE 1', type: 'chest' },
+                    { title: 'DETALLE 2', type: 'back' },
+                ];
+                configs.forEach(cfg => this.createFeatureCard(parent, cfg.title, cfg.type, 'buff'));
+            }
+
+            buildMorralesFeatures(parent) {
+                const configs = [
+                    { title: 'COLOR MORRAL', type: 'colorJersey' },
+                    { title: 'CORREAS', type: 'mangaImage' },
+                    { title: 'BOLSA FRONTAL', type: 'chest' },
+                    { title: 'BOLSA TRASERA', type: 'back' },
+                ];
+                configs.forEach(cfg => this.createFeatureCard(parent, cfg.title, cfg.type, 'morrales'));
+            }
+
+            createFeatureCard(parent, title, type, tabContext = 'jersey') {
+                const card = document.createElement('div');
+                card.className = 'feature-card';
+                card.innerHTML = `<h3>${title}</h3><div class="thumbnails" data-type="${type}" data-tab="${tabContext}"></div>`;
+                const thumbContainer = card.querySelector('.thumbnails');
+                
+                for (let i = 1; i <= 5; i++) {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'thumbnail' + (i === 1 ? ' selected' : '');
+                    thumb.dataset.value = `img${i}`;
+                    thumb.dataset.type = type;
+                    thumb.dataset.tab = tabContext;
+                    
+                    let bgUrl = '';
+                    if (tabContext === 'buff') {
+                        if (type === 'colorJersey') bgUrl = `images/thumb/buff-color-${i}.jpg`;
+                        else if (type === 'frontDesign') bgUrl = `images/thumb/buff-estampa-${i}.jpg`;
+                        else if (type === 'chest') bgUrl = `images/thumb/buff-detalle1-${i}.jpg`;
+                        else if (type === 'back') bgUrl = `images/thumb/buff-detalle2-${i}.jpg`;
+                    } else if (tabContext === 'morrales') {
+                        if (type === 'colorJersey') bgUrl = `images/thumb/morral-color-${i}.jpg`;
+                        else if (type === 'mangaImage') bgUrl = `images/thumb/morral-correas-${i}.jpg`;
+                        else if (type === 'chest') bgUrl = `images/thumb/morral-bolsaFrontal-${i}.jpg`;
+                        else if (type === 'back') bgUrl = `images/thumb/morral-bolsaTrasera-${i}.jpg`;
+                    } else {
+                        if (this.thumbnailPaths[type] && this.thumbnailPaths[type][`img${i}`]) {
+                            bgUrl = this.thumbnailPaths[type][`img${i}`];
+                        }
+                    }
+                    
+                    if (bgUrl) {
+                        thumb.style.backgroundImage = `url('${bgUrl}')`;
+                    } else {
+                        thumb.style.background = `linear-gradient(135deg, #00ffff${30 + i*10}, #00ff80${30 + i*10})`;
+                    }
+                    
+                    const span = document.createElement('span');
+                    span.textContent = i;
+                    thumb.appendChild(span);
+                    
+                    thumb.addEventListener('click', (e) => {
+                        const parentContainer = e.currentTarget.closest('.thumbnails');
+                        parentContainer.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('selected'));
+                        e.currentTarget.classList.add('selected');
+                        
+                        const type = e.currentTarget.dataset.type;
+                        const value = e.currentTarget.dataset.value;
+                        const tab = e.currentTarget.dataset.tab;
+                        this.updateStateForTab(tab, type, value);
+                    });
+                    
+                    thumbContainer.appendChild(thumb);
+                }
+                parent.appendChild(card);
+            }
+
+            updateStateForTab(tab, type, value) {
+                this.state[type] = value;
+                let imgSrc = '';
+                if (tab === 'jersey') {
+                    if (this.imagePaths[type] && this.imagePaths[type][value]) {
+                        imgSrc = this.imagePaths[type][value];
+                    }
+                } else if (tab === 'buff') {
+                    if (type === 'colorJersey') imgSrc = this.imagePathsBuff.colorBuff[value];
+                    else if (type === 'frontDesign') imgSrc = this.imagePathsBuff.estampaBuff[value];
+                    else if (type === 'chest') imgSrc = this.imagePathsBuff.detalle1Buff[value];
+                    else if (type === 'back') imgSrc = this.imagePathsBuff.detalle2Buff[value];
+                } else if (tab === 'morrales') {
+                    if (type === 'colorJersey') imgSrc = this.imagePathsMorrales.colorMorral[value];
+                    else if (type === 'mangaImage') imgSrc = this.imagePathsMorrales.correas[value];
+                    else if (type === 'chest') imgSrc = this.imagePathsMorrales.bolsaFrontal[value];
+                    else if (type === 'back') imgSrc = this.imagePathsMorrales.bolsaTrasera[value];
+                }
+
+                if (imgSrc) {
+                    switch(type) {
+                        case 'chest': document.getElementById('viewer-chest').src = imgSrc; break;
+                        case 'back': document.getElementById('viewer-back').src = imgSrc; break;
+                        case 'frontDesign': document.getElementById('viewer-design').src = imgSrc; break;
+                        case 'colorJersey': document.getElementById('viewer-color').src = imgSrc; break;
+                        case 'mangaImage': document.getElementById('viewer-manga-image').src = imgSrc; break;
+                    }
+                }
+            }
+
+            updateAllLayers() {
+                document.getElementById('viewer-background').src = 'images/fondo-jersey.png';
+                document.getElementById('viewer-color').src = this.imagePaths.colorJersey.img1;
+                document.getElementById('viewer-manga-image').src = this.imagePaths.mangaImage.img1;
+                document.getElementById('viewer-design').src = this.imagePaths.frontDesign.img1;
+                document.getElementById('viewer-chest').src = this.imagePaths.chest.img1;
+                document.getElementById('viewer-back').src = this.imagePaths.back.img1;
+            }
+
+            setupExport() {
+                document.getElementById('export-png').addEventListener('click', () => {
+                    this.openExportModal();
+                });
+            }
+
+            setupModal() {
+                const modal = document.getElementById('exportModal');
+                const closeBtn = document.querySelector('.close-modal');
+                const saveBtn = document.getElementById('save-png-btn');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+
+                window.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+
+                saveBtn.addEventListener('click', () => {
+                    this.exportAsPNG();
+                });
+            }
+
+            openExportModal() {
+                document.getElementById('modal-color').textContent = `Opción ${this.state.colorJersey.slice(3)}`;
+                document.getElementById('modal-front').textContent = `Opción ${this.state.frontDesign.slice(3)}`;
+                document.getElementById('modal-chest').textContent = `Opción ${this.state.chestImage.slice(3)}`;
+                document.getElementById('modal-back').textContent = `Opción ${this.state.backImage.slice(3)}`;
+                document.getElementById('modal-manga').textContent = `Opción ${this.state.mangaImage.slice(3)}`;
+                document.getElementById('modal-size').textContent = this.selectedSize;
+                document.getElementById('modal-gender').textContent = this.selectedGender;
+
+                const modalViewer = document.getElementById('modal-jersey-viewer');
+                modalViewer.innerHTML = '';
+
+                const layers = [
+                    { id: 'viewer-background', zIndex: 1 },
+                    { id: 'viewer-color', zIndex: 2 },
+                    { id: 'viewer-manga-image', zIndex: 3 },
+                    { id: 'viewer-design', zIndex: 4 },
+                    { id: 'viewer-chest', zIndex: 5 },
+                    { id: 'viewer-back', zIndex: 6 }
+                ];
+
+                layers.forEach(layer => {
+                    const originalImg = document.getElementById(layer.id);
+                    if (originalImg && originalImg.src && originalImg.src !== '') {
+                        const cloneImg = document.createElement('img');
+                        cloneImg.className = 'jersey-layer';
+                        cloneImg.src = originalImg.src;
+                        cloneImg.alt = originalImg.alt;
+                        cloneImg.style.zIndex = layer.zIndex;
+                        modalViewer.appendChild(cloneImg);
+                    }
+                });
+
+                document.getElementById('exportModal').style.display = 'block';
+            }
+
+            async loadImage(src) {
+                return new Promise((resolve) => {
+                    if (!src || src === '') {
+                        resolve(null);
+                        return;
+                    }
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.onerror = () => {
+                        console.warn('Error cargando imagen:', src);
+                        resolve(null);
+                    };
+                    img.src = src;
+                });
+            }
+
+            async exportAsPNG() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200;
+                canvas.height = 900;
+                const ctx = canvas.getContext('2d');
+
+                // Fondo oscuro
+                ctx.fillStyle = '#0a1f2f';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Obtener URLs válidas
+                const imageUrls = [
+                    document.getElementById('viewer-background').src,
+                    document.getElementById('viewer-color').src,
+                    document.getElementById('viewer-manga-image').src,
+                    document.getElementById('viewer-design').src,
+                    document.getElementById('viewer-chest').src,
+                    document.getElementById('viewer-back').src
+                ].filter(src => src && src !== '');
+
+                const images = await Promise.all(imageUrls.map(url => this.loadImage(url)));
+
+                // Dibujar cada imagen en orden
+                for (const img of images) {
+                    if (img && img instanceof HTMLImageElement && img.complete && img.naturalHeight > 0) {
+                        try {
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        } catch (e) {
+                            console.warn('Error dibujando imagen:', e);
+                        }
+                    }
+                }
+
+                // Textos informativos
+                ctx.font = 'bold 28px "Segoe UI"';
+                ctx.fillStyle = '#00ffff';
+                ctx.shadowColor = '#00ffff';
+                ctx.shadowBlur = 15;
+                ctx.fillText('JERSEY DESIGNER PRO', 50, 70);
+                ctx.shadowBlur = 0;
+
+                ctx.font = 'bold 22px "Segoe UI"';
+                ctx.fillStyle = '#00ff80';
+                ctx.fillText('VISTA FRONTAL', 50, 120);
+
+                ctx.font = 'bold 16px "Segoe UI"';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('Características seleccionadas:', 800, 200);
+                
+                ctx.font = '14px "Segoe UI"';
+                ctx.fillStyle = '#00ffff';
+                ctx.fillText(`Color Jersey: Opción ${this.state.colorJersey.slice(3)}`, 800, 240);
+                ctx.fillText(`Diseño Frente: Opción ${this.state.frontDesign.slice(3)}`, 800, 270);
+                ctx.fillText(`Imagen Pecho: Opción ${this.state.chestImage.slice(3)}`, 800, 300);
+                ctx.fillText(`Imagen Espalda: Opción ${this.state.backImage.slice(3)}`, 800, 330);
+                ctx.fillText(`Imagen Mangas: Opción ${this.state.mangaImage.slice(3)}`, 800, 360);
+                ctx.fillText(`Talla: ${this.selectedSize} | Sexo: ${this.selectedGender}`, 800, 390);
+
+                ctx.font = '12px "Segoe UI"';
+                ctx.fillStyle = '#40e0d0';
+                ctx.fillText(`Generado: ${new Date().toLocaleString()}`, 800, 800);
+
+                // Descargar
+                const link = document.createElement('a');
+                link.download = `producto-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                setTimeout(() => {
+                    document.getElementById('exportModal').style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new JerseyDesigner();
+        });
+    </script>
+</body>
+</html>
